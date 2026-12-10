@@ -54,10 +54,14 @@
 //       Version 1.0.8 (2019) Branche 'delestage'
 //          Relais de délestage sur GPIO12 piloté par PAPP (>= 5000 VA / < 1000 VA)
 //
+//       Version 1.0.9 (10/12/2026) Branche 'delestage'
+//          Corrections de stabilité : débordement du tampon syslog (reset Hardware
+//          Watchdog en boucle), boucle sendJSON, Wi-Fi sans modem-sleep, délai HTTP,
+//          secrets masqués dans /config.json et les logs
+//
 //       Version 1.1.0 (10/12/2026) Branche 'core3'
-//          Portage core ESP8266 3.1.2 ; corrections de stabilité (débordement
-//          du tampon syslog, boucle sendJSON, Wi-Fi sans modem-sleep, délai HTTP 5 s)
-//          et secrets masqués dans /config.json et les logs
+//          Portage core ESP8266 3.1.2 (HTTPClient, NeoPixelBus 2.8.4), délai HTTP 5 s,
+//          return manquants dans LibTeleinfo
 // **********************************************************************************
 // Include Arduino header
 #include <Arduino.h>
