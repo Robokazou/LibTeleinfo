@@ -63,7 +63,7 @@ extern "C" {
 
 //Décommenter SENSOR pour compiler une  version capable de gérer
 //  un contact sec connecté entre Ground et D5 (GPIO-14)
-#define SENSOR
+//#define SENSOR
 
 // En mode SIMU, cela signifie que rien n'est connecté au port Serial
 // On peut donc laisser le debug sur ce port, pour beneficier de
@@ -90,7 +90,7 @@ extern "C" {
 
 #endif  //DEBUG
 
-#define WIFINFO_VERSION "1.0.7"
+#define WIFINFO_VERSION "1.0.8"
 
 #ifdef SYSLOG
 #define MACRO
@@ -182,6 +182,7 @@ void ResetConfig(void);
 void Task_emoncms();
 void Task_jeedom();
 void Task_httpRequest();
+void checkDelestage(ValueList * me, uint8_t flags);
 
 #ifdef MACRO
 void Myprint(void);
@@ -198,4 +199,3 @@ void Myflush(void);
 #endif    //MACRO
 
 #endif
-

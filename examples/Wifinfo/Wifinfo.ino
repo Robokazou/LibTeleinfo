@@ -122,13 +122,25 @@ bool         first_info_call=true;
 
 #ifdef SIMU
 //for tests
-uint8_t flags = 8;
+uint8_t flagsSimu = TINFO_FLAGS_UPDATED;
 int loop_cpt = 60000;
 String name2 = "HCHC";
 char * s2 = (char *)name2.c_str();
 String value2 = "000060000";
-char * v2 = (char *) value2.c_str();
+char * v2 = (char *) value2.c_str();  
 #endif
+
+uint8_t flagsDelestage = TINFO_FLAGS_UPDATED;
+
+String name3 = "DELESTAGE";
+char * s3 = (char *)name3.c_str();
+String value3 = "0";
+char * v3 = (char *) value3.c_str();
+
+int delestageRelay = 0;
+//set to 1 to force flages update at the first change value
+int lastDelestageRelayValue = 1;
+int cptPappInf = 0;
 
 #ifdef SENSOR
 // Le contact sec devra etre connecte entre GND et D5 (GPIO-14)
@@ -369,8 +381,8 @@ void LedOff(int led)
   if (led==BLU_LED_PIN)
     LedBluOFF();
   #endif
-  if (led==RED_LED_PIN)
-    LedRedOFF();
+  //if (led==RED_LED_PIN)
+    //LedRedOFF();
   if (led==RGB_LED_PIN)
     LedRGBOFF();
 }
@@ -453,7 +465,8 @@ Comments: -
 ====================================================================== */
 void DataCallback(ValueList * me, uint8_t flags)
 {
-
+  checkDelestage(me,flags);
+  
   // This is for simulating ADPS during my tests
   // ===========================================
   /*
@@ -773,6 +786,60 @@ int WifiHandleConn(boolean setup = false)
 }
 
 /* ======================================================================
+Function: checkDelestage
+Purpose : do delestage on pin 12 if iints > 23
+Input   : -
+Output  : - 
+Comments: -
+====================================================================== */
+void checkDelestage(ValueList * me, uint8_t flags){
+  me = tinfo.getList();
+  // Loop thru the node
+  do{
+    
+    //DELESTAGE
+    if ( me->flags & (TINFO_FLAGS_UPDATED | TINFO_FLAGS_ADDED) ){
+      String name = me->name;
+      if( name.equals("PAPP") ){
+        int papp = atoi(me->value);
+        
+        if(papp >= 5000){
+          delestageRelay = 1;
+          cptPappInf = 0;
+        }
+
+        if(papp < 1000){
+          cptPappInf++;
+          if(cptPappInf > 50){
+            delestageRelay = 0;
+          }
+        }
+
+        if(delestageRelay != lastDelestageRelayValue){
+          lastDelestageRelayValue = delestageRelay;
+          flags = TINFO_FLAGS_UPDATED;
+        }else{
+          flags = TINFO_FLAGS_EXIST;
+        }
+        
+        if (delestageRelay) {
+          //open the relay
+          LedRedON();
+          value3 = "1";
+        } else {
+          //close the relay
+          LedRedOFF();
+          value3 = "0";
+        }
+        v3 = (char *) value3.c_str();
+
+        tinfo.addCustomValue(s3, v3, &flags);
+      }
+    }
+  }while (me = me->next);
+}
+
+/* ======================================================================
 Function: setup
 Purpose : Setup I/O and other one time startup stuff
 Input   : -
@@ -1028,7 +1095,8 @@ void setup() {
           LedRGBOFF();
         }
         ota_blink = !ota_blink;
-        Debug(".");
+        String tmp = ".";
+        Debug((char *)tmp.c_str());
         if(Update.write(upload.buf, upload.currentSize) != upload.currentSize) 
           Update.printError(Serial1);
 
@@ -1099,18 +1167,27 @@ void setup() {
   if (config.httpReq.freq) 
     Tick_httpRequest.attach(config.httpReq.freq, Task_httpRequest);
 
+
 //To simulate Teleinfo on not connected module
 #ifdef SIMU
-    String name1 = "ADCO";
-    String value1 = "01234546789012";
-    
-    char * s1 = (char *)name1.c_str();
-    char * v1 = (char *)value1.c_str();
-    flags = TINFO_FLAGS_ADDED;
-    tinfo.addCustomValue(s1, v1, &flags); //ADCO arbitrary value
-    tinfo.addCustomValue(s2, v2, &flags); //counter value
-    flags = TINFO_FLAGS_NONE;
-    tinfo.valuesDump();
+  String name1 = "ADCO";
+  String value1 = "021861358229";
+  
+  char * s1 = (char *)name1.c_str();
+  char * v1 = (char *)value1.c_str();
+  flagsSimu = TINFO_FLAGS_ADDED;
+  flagsDelestage = TINFO_FLAGS_ADDED;
+  tinfo.addCustomValue(s1, v1, &flagsSimu); //ADCO arbitrary value
+  tinfo.addCustomValue(s2, v2, &flagsSimu); //counter value
+
+  
+// add delestage virtual value in tinfo struct    
+  tinfo.addCustomValue(s3, v3, &flagsDelestage); //add delestage value
+  flagsSimu = TINFO_FLAGS_NONE;
+  flagsDelestage = TINFO_FLAGS_NONE;
+
+  tinfo.valuesDump();
+  
 #endif
 
 #ifdef SENSOR
@@ -1155,7 +1232,17 @@ void loop()
       sprintf(v2, "%09d", (loop_cpt) );
       // and update ListValues
       flags = TINFO_FLAGS_UPDATED;
-      tinfo.addCustomValue(s2, v2, &flags);   
+      tinfo.addCustomValue(s2, v2, &flags);
+
+      //update sensor value
+      if(value3 == "1"){
+        value3 = "0";
+      }else{
+        value3 = "1";
+      }
+      v3 = (char *) value3.c_str();
+      
+      tinfo.addCustomValue(s3, v3, &flags);
     }
 #endif
   } else if (task_emoncms) { 

@@ -34,12 +34,12 @@ const char FP_RESTART[] PROGMEM = "OK, Redémarrage en cours\r\n";
 const char FP_NL[] PROGMEM = "\r\n";
 
 //List of authorized value names in Teleinfo, to detect polluted entries
-const String tabnames[35] = { 
+const String tabnames[36] = { 
   "ADCO" , "OPTARIF" , "ISOUSC" , "BASE", "HCHC" , "HCHP",
    "IMAX" , "IINST" , "PTEC", "PMAX", "PAPP", "HHPHC" , "MOTDETAT" , "PPOT",
    "IINST1" , "IINST2" , "IINST3", "IMAX1" , "IMAX2" , "IMAX3" , 
   "EJPHN" , "EJPHPM" , "BBRHCJB" , "BBRHPJB", "BBRHCJW" , "BBRHPJW" , "BBRHCJR" ,
-  "BBRHPJR" , "PEJP" , "DEMAIN" , "ADPS" , "ADIR1", "ADIR2" , "ADIR3"
+  "BBRHPJR" , "PEJP" , "DEMAIN" , "ADPS" , "ADIR1", "ADIR2" , "ADIR3" , "DELESTAGE"
   };
 
 
@@ -956,7 +956,7 @@ Comments: -
 bool validate_value_name(String name)
 {
 	
-  for (int i=0 ; i < 35; i++ ) {
+  for (int i=0 ; i < 36; i++ ) {
     if( (tabnames[i].length() == name.length()) && (tabnames[i] == name) ) {
       return true;
     }
@@ -964,4 +964,3 @@ bool validate_value_name(String name)
 	return false; //Not an existing name !
   //return true;
 }
-
