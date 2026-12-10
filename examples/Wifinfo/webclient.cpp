@@ -45,8 +45,11 @@ boolean httpPost(char * host, uint16_t port, char * url, char * data)
 
   // configure traged server and url
   http.begin(host, port, url); 
+  http.setTimeout(2000); // [2026-12-09] ne pas bloquer la boucle si Jeedom ne repond pas
 
-  sprintf(buff,"http%s://%s:%d%s => ", port==443?"s":"", host, port, url);
+  // [2026-12-10] URL coupee avant "?" : la cle API ne part plus dans le log
+  { const char * q = strchr(url, '?'); int ul = q ? (int)(q - url) : (int)strlen(url);
+    snprintf(buff, sizeof(buff), "http%s://%s:%d%.*s => ", port==443?"s":"", host, port, ul, url); }
   Debug(buff);
 
   // start connection and send HTTP header
@@ -73,7 +76,7 @@ boolean httpPost(char * host, uint16_t port, char * url, char * data)
 
   http.end();  //Close connection
   
-  sprintf(buff," in %d ms\r\n",millis()-start);
+  snprintf(buff, sizeof(buff)," in %d ms\r\n",millis()-start);
   Debug(buff);
   return ret;
 }
@@ -99,6 +102,8 @@ String build_emoncms_json(void)
          if(! first_item) 
           // go to next node
           me = me->next;
+         else if (me->free)  // [2026-12-10] 1er element libre = liste vide : sinon boucle infinie
+           break;
         
          if( ! me->free ) {
                 

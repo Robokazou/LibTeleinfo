@@ -176,9 +176,11 @@ void convert(const __FlashStringHelper *ifsh)
 
 #ifdef SYSLOG
 void process_line(char *msg) {
-    strcat(waitbuffer,msg);
+    // [2026-12-10] strcat sans limite -> debordement de waitbuffer[255] avec les longues lignes
+    // (donnees Jeedom ~300 car.) -> corruption memoire, reset Hardware Watchdog : on tronque.
+    strncat(waitbuffer, msg, sizeof(waitbuffer) - 1 - strlen(waitbuffer));
     pending=strlen(waitbuffer);
-    if( waitbuffer[pending-1] == 0x0D || waitbuffer[pending-1] == 0x0A) {
+    if( pending && (pending >= sizeof(waitbuffer) - 1 || waitbuffer[pending-1] == 0x0D || waitbuffer[pending-1] == 0x0A)) {
       //Cette ligne est complete : l'envoyer !
       for(int i=0; i < pending-1; i++) {
         if(waitbuffer[i] <= 0x20)
@@ -186,7 +188,7 @@ void process_line(char *msg) {
       }
       syslog.log(LOG_INFO,waitbuffer);
       delay(2*pending);
-      memset(waitbuffer,0,255);
+      memset(waitbuffer,0,sizeof(waitbuffer));
       pending=0;
       
     }
@@ -655,7 +657,7 @@ int WifiHandleConn(boolean setup = false)
       if (*config.psk) {
         // protected network
         Debug(F(" with key '"));
-        Debug(config.psk);
+        Debug(F("********")); // [2026-12-10] secret masque
         Debug(F("'..."));
         Debugflush();
         WiFi.begin(config.ssid, config.psk);
@@ -686,6 +688,7 @@ int WifiHandleConn(boolean setup = false)
       nb_reconnect++;         // increase reconnections count
       DebuglnF("connected!");
       WiFi.mode(WIFI_STA);
+      WiFi.setSleepMode(WIFI_NONE_SLEEP); // [2026-12-09] pas de modem-sleep : trames ratees / ping 2 s
       ad = WiFi.localIP();
       sprintf(toprint,"%d.%d.%d.%d", ad[0],ad[1],ad[2],ad[3]);
       DebugF("IP address   : "); Debugln(toprint);
@@ -698,7 +701,7 @@ int WifiHandleConn(boolean setup = false)
       syslog.deviceHostname(config.host);
       syslog.appName(APP_NAME);
       syslog.defaultPriority(LOG_KERN);
-      memset(waitbuffer,0,255);
+      memset(waitbuffer,0,sizeof(waitbuffer));
       pending=0;
       SYSLOGusable=true;
     } else {
@@ -729,7 +732,7 @@ int WifiHandleConn(boolean setup = false)
       // protected network
       if (*config.ap_psk) {
         DebugF(" with key '");
-        Debug(config.ap_psk);
+        Debug(F("********")); // [2026-12-10] secret masque
         DebuglnF("'");
         WiFi.softAP(ap_ssid, config.ap_psk);
       // Open network
@@ -846,6 +849,10 @@ void setup() {
   Debugln(F("=============="));
   Debug(F("WifInfo V"));
   Debugln(F(WIFINFO_VERSION));
+  // [2026-12-10] cause du dernier redemarrage (alimentation / plantage / chien de garde), visible dans le syslog
+  Debug(F("Reset : ")); Debugln((char *)ESP.getResetReason().c_str());
+  Debug(F("Reset info : ")); Debugln((char *)ESP.getResetInfo().c_str());
+  Debug(F("Free heap : ")); Debugln((char *)String(ESP.getFreeHeap()).c_str());
   Debug(F("Options : "));
   Debugln(optval);
   Debugln();
@@ -924,7 +931,7 @@ void setup() {
     while (dir.next()) {    
       String fileName = dir.fileName();
       size_t fileSize = dir.fileSize();
-      sprintf(buff,"FS File: %s, size: %d\n", fileName.c_str(), fileSize);
+      snprintf(buff, sizeof(buff),"FS File: %s, size: %d\n", fileName.c_str(), fileSize);
       Debug(buff);
     }
     //DebuglnF("");
@@ -955,7 +962,7 @@ void setup() {
   ArduinoOTA.onError([](ota_error_t error) {
     LedRGBON(COLOR_RED);
 #ifdef DEBUG
-    sprintf(buff,"Update Error[%u]: ", error);
+    snprintf(buff, sizeof(buff),"Update Error[%u]: ", error);
     Debug(buff);
     if (error == OTA_AUTH_ERROR) DebuglnF("Auth Failed");
     else if (error == OTA_BEGIN_ERROR) DebuglnF("Begin Failed");
@@ -1005,7 +1012,7 @@ void setup() {
       if(upload.status == UPLOAD_FILE_START) {
         uint32_t maxSketchSpace = (ESP.getFreeSketchSpace() - 0x1000) & 0xFFFFF000;
         WiFiUDP::stopAll();
-        sprintf(buff,"Update: %s\n", upload.filename.c_str());
+        snprintf(buff, sizeof(buff),"Update: %s\n", upload.filename.c_str());
         Debug(buff);
         LedRGBON(COLOR_MAGENTA);
         ota_blink = true;
@@ -1028,7 +1035,7 @@ void setup() {
       } else if(upload.status == UPLOAD_FILE_END) {
         //true to set the size to the current progress
         if(Update.end(true)) {
-          sprintf(buff,"Update Success: %u\nRebooting...\n", upload.totalSize);
+          snprintf(buff, sizeof(buff),"Update Success: %u\nRebooting...\n", upload.totalSize);
           Debug(buff);
         } else 
           Update.printError(Serial1);
@@ -1110,7 +1117,7 @@ void setup() {
   pinMode(SensorPin, INPUT_PULLUP);
   DebuglnF("Switch sensor initialized");
   reading = digitalRead(SensorPin);
-  sprintf(buff,"Initial State: %d\n", reading);
+  snprintf(buff, sizeof(buff),"Initial State: %d\n", reading);
   Debug(buff);
 #endif
 
@@ -1187,7 +1194,7 @@ void loop()
 
     // if the switch state has changed:
     if (reading != SwitchState) {
-      sprintf(buff,"Switch changed from  %d to %d\n", SwitchState, reading);
+      snprintf(buff, sizeof(buff),"Switch changed from  %d to %d\n", SwitchState, reading);
       Debug(buff);
       SwitchState = reading;
       //Notify HTTP server that switch has changed, on next loop

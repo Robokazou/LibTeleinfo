@@ -62,12 +62,12 @@ void eepromDump(uint8_t bytesPerRow)
     // First byte of the row ?
     if (j==0) {
 			// Display Address
-      sprintf(buff,"%04X : ", i);
+      snprintf(buff, sizeof(buff),"%04X : ", i);
       Debug(buff);
     }
 
     // write byte in hex form
-    sprintf(buff,"%02X ", EEPROM.read(i));
+    snprintf(buff, sizeof(buff),"%02X ", EEPROM.read(i));
     Debug(buff);
 
 		// Last byte of the row ?
@@ -181,11 +181,11 @@ void showConfig()
   Debugln("");
   DebuglnF("===== Wifi"); 
   DebugF("ssid     :"); Debugln(config.ssid); 
-  DebugF("psk      :"); Debugln(config.psk); 
+  DebugF("psk      :"); Debugln((*config.psk ? "********" : "")); // [2026-12-10] secret masque
   DebugF("host     :"); Debugln(config.host); 
   DebuglnF("===== Avancé"); 
-  DebugF("ap_psk   :"); Debugln(config.ap_psk); 
-  DebugF("OTA auth :"); Debugln(config.ota_auth); 
+  DebugF("ap_psk   :"); Debugln((*config.ap_psk ? "********" : "")); // [2026-12-10]
+  DebugF("OTA auth :"); Debugln((*config.ota_auth ? "********" : "")); // [2026-12-10]
   DebugF("OTA port :"); Debugln(config.ota_port); 
   DebugF("syslog host :"); Debugln(config.syslog_host); 
   DebugF("syslog port :"); Debugln(config.syslog_port); 
@@ -199,7 +199,7 @@ void showConfig()
   DebugF("host     :"); Debugln(config.emoncms.host); 
   DebugF("port     :"); Debugln((int)config.emoncms.port); 
   DebugF("url      :"); Debugln(config.emoncms.url); 
-  DebugF("key      :"); Debugln(config.emoncms.apikey); 
+  DebugF("key      :"); Debugln((*config.emoncms.apikey ? "********" : "")); // [2026-12-10]
   DebugF("node     :"); Debugln(config.emoncms.node); 
   DebugF("freq     :"); Debugln(config.emoncms.freq); 
 
@@ -207,7 +207,7 @@ void showConfig()
   DebugF("host     :"); Debugln(config.jeedom.host); 
   DebugF("port     :"); Debugln(config.jeedom.port); 
   DebugF("url      :"); Debugln(config.jeedom.url); 
-  DebugF("key      :"); Debugln(config.jeedom.apikey); 
+  DebugF("key      :"); Debugln((*config.jeedom.apikey ? "********" : "")); // [2026-12-10]
   DebugF("compteur :"); Debugln(config.jeedom.adco); 
   DebugF("freq     :"); Debugln(config.jeedom.freq); 
 

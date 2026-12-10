@@ -38,7 +38,7 @@ extern unsigned int nb_reinit;
 extern bool		      need_reinit;
 extern bool         first_info_call;
 extern int          SwitchState;
-extern char         buff[];
+extern char         buff[132]; // [2026-12-10] taille connue -> snprintf
 extern char         optval[];
 
 // Exported function instancied in webclient.cpp

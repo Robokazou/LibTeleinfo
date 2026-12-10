@@ -137,6 +137,11 @@ Input   : -
 Output  : - 
 Comments: -
 ====================================================================== */
+// [2026-12-09] secrets masques dans /config.json ; "********" renvoye par le formulaire = garder l'ancienne valeur
+#define SECRET_MASK "********"
+static const char * maskSecret(const char * s) { return (s && *s) ? SECRET_MASK : ""; }
+static void copySecret(char * dst, const String & arg, size_t n) { if (arg != SECRET_MASK) strncpy(dst, arg.c_str(), n); }
+
 void handleFormConfig(void) 
 {
   String response="";
@@ -152,10 +157,10 @@ void handleFormConfig(void)
 
     // WifInfo
     strncpy(config.ssid ,   server.arg("ssid").c_str(),     CFG_SSID_SIZE );
-    strncpy(config.psk ,    server.arg("psk").c_str(),      CFG_PSK_SIZE );
+    copySecret(config.psk ,    server.arg("psk"), CFG_PSK_SIZE );
     strncpy(config.host ,   server.arg("host").c_str(),     CFG_HOSTNAME_SIZE );
-    strncpy(config.ap_psk , server.arg("ap_psk").c_str(),   CFG_PSK_SIZE );
-    strncpy(config.ota_auth,server.arg("ota_auth").c_str(), CFG_PSK_SIZE );
+    copySecret(config.ap_psk , server.arg("ap_psk"), CFG_PSK_SIZE );
+    copySecret(config.ota_auth,server.arg("ota_auth"), CFG_PSK_SIZE );
     itemp = server.arg("ota_port").toInt();
     config.ota_port = (itemp>=0 && itemp<=65535) ? itemp : DEFAULT_OTA_PORT ;
     strncpy(config.syslog_host ,   server.arg("syslog_host").c_str(),     64 );
@@ -165,7 +170,7 @@ void handleFormConfig(void)
     // Emoncms
     strncpy(config.emoncms.host,   server.arg("emon_host").c_str(),  CFG_EMON_HOST_SIZE );
     strncpy(config.emoncms.url,    server.arg("emon_url").c_str(),   CFG_EMON_URL_SIZE );
-    strncpy(config.emoncms.apikey, server.arg("emon_apikey").c_str(),CFG_EMON_APIKEY_SIZE );
+    copySecret(config.emoncms.apikey, server.arg("emon_apikey"), CFG_EMON_APIKEY_SIZE );
     itemp = server.arg("emon_node").toInt();
     config.emoncms.node = (itemp>=0 && itemp<=255) ? itemp : 0 ;
     itemp = server.arg("emon_port").toInt();
@@ -183,7 +188,7 @@ void handleFormConfig(void)
     // jeedom
     strncpy(config.jeedom.host,   server.arg("jdom_host").c_str(),  CFG_JDOM_HOST_SIZE );
     strncpy(config.jeedom.url,    server.arg("jdom_url").c_str(),   CFG_JDOM_URL_SIZE );
-    strncpy(config.jeedom.apikey, server.arg("jdom_apikey").c_str(),CFG_JDOM_APIKEY_SIZE );
+    copySecret(config.jeedom.apikey, server.arg("jdom_apikey"), CFG_JDOM_APIKEY_SIZE );
     strncpy(config.jeedom.adco,   server.arg("jdom_adco").c_str(),CFG_JDOM_ADCO_SIZE );
     itemp = server.arg("jdom_port").toInt();
     config.jeedom.port = (itemp>=0 && itemp<=65535) ? itemp : CFG_JDOM_DEFAULT_PORT ; 
@@ -580,23 +585,23 @@ void getConfJSONData(String & r)
 
   r+="\"";
   r+=CFG_FORM_SSID;      r+=FPSTR(FP_QCQ); r+=config.ssid;           r+= FPSTR(FP_QCNL); 
-  r+=CFG_FORM_PSK;       r+=FPSTR(FP_QCQ); r+=config.psk;            r+= FPSTR(FP_QCNL); 
+  r+=CFG_FORM_PSK;       r+=FPSTR(FP_QCQ); r+=maskSecret(config.psk);            r+= FPSTR(FP_QCNL); 
   r+=CFG_FORM_HOST;      r+=FPSTR(FP_QCQ); r+=config.host;           r+= FPSTR(FP_QCNL); 
-  r+=CFG_FORM_AP_PSK;    r+=FPSTR(FP_QCQ); r+=config.ap_psk;         r+= FPSTR(FP_QCNL); 
+  r+=CFG_FORM_AP_PSK;    r+=FPSTR(FP_QCQ); r+=maskSecret(config.ap_psk);         r+= FPSTR(FP_QCNL); 
   r+=CFG_FORM_EMON_HOST; r+=FPSTR(FP_QCQ); r+=config.emoncms.host;   r+= FPSTR(FP_QCNL); 
   r+=CFG_FORM_EMON_PORT; r+=FPSTR(FP_QCQ); r+=config.emoncms.port;   r+= FPSTR(FP_QCNL); 
   r+=CFG_FORM_EMON_URL;  r+=FPSTR(FP_QCQ); r+=config.emoncms.url;    r+= FPSTR(FP_QCNL); 
-  r+=CFG_FORM_EMON_KEY;  r+=FPSTR(FP_QCQ); r+=config.emoncms.apikey; r+= FPSTR(FP_QCNL); 
+  r+=CFG_FORM_EMON_KEY;  r+=FPSTR(FP_QCQ); r+=maskSecret(config.emoncms.apikey); r+= FPSTR(FP_QCNL); 
   r+=CFG_FORM_EMON_NODE; r+=FPSTR(FP_QCQ); r+=config.emoncms.node;   r+= FPSTR(FP_QCNL); 
   r+=CFG_FORM_EMON_FREQ; r+=FPSTR(FP_QCQ); r+=config.emoncms.freq;   r+= FPSTR(FP_QCNL); 
-  r+=CFG_FORM_OTA_AUTH;  r+=FPSTR(FP_QCQ); r+=config.ota_auth;       r+= FPSTR(FP_QCNL); 
+  r+=CFG_FORM_OTA_AUTH;  r+=FPSTR(FP_QCQ); r+=maskSecret(config.ota_auth);       r+= FPSTR(FP_QCNL); 
   r+=CFG_FORM_OTA_PORT;  r+=FPSTR(FP_QCQ); r+=config.ota_port;       r+= FPSTR(FP_QCNL);
   r+=CFG_FORM_SYSLOG_HOST; r+=FPSTR(FP_QCQ); r+=config.syslog_host;  r+= FPSTR(FP_QCNL); 
   r+=CFG_FORM_SYSLOG_PORT; r+=FPSTR(FP_QCQ); r+=config.syslog_port;  r+= FPSTR(FP_QCNL);
   r+=CFG_FORM_JDOM_HOST; r+=FPSTR(FP_QCQ); r+=config.jeedom.host;   r+= FPSTR(FP_QCNL); 
   r+=CFG_FORM_JDOM_PORT; r+=FPSTR(FP_QCQ); r+=config.jeedom.port;   r+= FPSTR(FP_QCNL); 
   r+=CFG_FORM_JDOM_URL;  r+=FPSTR(FP_QCQ); r+=config.jeedom.url;    r+= FPSTR(FP_QCNL); 
-  r+=CFG_FORM_JDOM_KEY;  r+=FPSTR(FP_QCQ); r+=config.jeedom.apikey; r+= FPSTR(FP_QCNL); 
+  r+=CFG_FORM_JDOM_KEY;  r+=FPSTR(FP_QCQ); r+=maskSecret(config.jeedom.apikey); r+= FPSTR(FP_QCNL); 
   r+=CFG_FORM_JDOM_ADCO; r+=FPSTR(FP_QCQ); r+=config.jeedom.adco;   r+= FPSTR(FP_QCNL); 
   r+=CFG_FORM_JDOM_FREQ; r+=FPSTR(FP_QCQ); r+=config.jeedom.freq;   r+= FPSTR(FP_QCNL); 
   r+=CFG_FORM_HTTPREQ_HOST; r+=FPSTR(FP_QCQ); r+=config.httpReq.host;   r+= FPSTR(FP_QCNL); 
@@ -731,6 +736,8 @@ void sendJSON(void)
       if(! first_item) 
           // go to next node
           me = me->next;
+      else if (me->free)  // [2026-12-10] 1er element libre = liste vide : sinon boucle infinie -> reset Soft WDT
+        break;
         
       if( ! me->free ) {
         if (first_item)
@@ -883,7 +890,7 @@ void handleNotFound(void)
     // convert uri to char * for compare
     uri = server.uri().c_str();
 
-    sprintf(buff,"handleNotFound(%s)\r\n", uri);
+    snprintf(buff, sizeof(buff),"handleNotFound(%s)\r\n", uri);
     Debug(buff);
 
     // Got at least one and consistent URI ?

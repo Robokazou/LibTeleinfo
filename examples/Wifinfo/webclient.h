@@ -32,7 +32,7 @@
 // Exported variables/object instancied in main sketch
 // ===================================================
 extern bool          need_reinit;
-extern char          buff[];
+extern char          buff[132]; // [2026-12-10] taille connue -> snprintf
 
 // Exported function instancied in webserver.cpp
 // =============================================
