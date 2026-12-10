@@ -4,6 +4,12 @@ This is a generic Teleinfo French Meter Measure Library
 - Initial Github source : <https://github.com/hallard/LibTeleinfo>
 - Modified Github source : <https://github.com/Doume/LibTeleinfo>
 
+# Modifications par Robokazou (version 1.1.0, branche `core3`)
+- Portage vers le core ESP8266 3.1.2 (NeoPixelBus 2.8.4, Syslog 2.0.0 d'arcao) ; SPIFFS conservé, mise à jour OTA possible depuis une 1.0.x
+- Corrections : débordement du tampon syslog (reset Hardware Watchdog en boucle dès que le syslog est actif), boucle infinie de `/json` quand aucune trame n'est encore reçue, Wi-Fi sans modem-sleep (pertes et pings de 700 ms), délai HTTP 5 s, fonctions sans `return` dans LibTeleinfo
+- Mots de passe et clés API masqués dans `/config.json` et dans les logs ; cause du dernier redémarrage écrite dans le log au démarrage
+- Branche `delestage` (1.0.8) : relais de délestage sur GPIO12 piloté par la puissance apparente
+
 # Modifications par theGressier (version 1.0.7)
 - Modification de l'envoi des données à Jeedom suite à la mise à jour du plugin Teleinfo en v4 (changement API, POST JSON)
 

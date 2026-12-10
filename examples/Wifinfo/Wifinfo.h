@@ -90,7 +90,7 @@ extern "C" {
 
 #endif  //DEBUG
 
-#define WIFINFO_VERSION "1.0.8"
+#define WIFINFO_VERSION "1.1.0"
 
 #ifdef SYSLOG
 #define MACRO
