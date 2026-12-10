@@ -72,6 +72,8 @@
 #include <WiFiUdp.h>
 #include <Syslog.h>
 #include <ArduinoOTA.h>
+extern "C" uint32_t _FS_start;   // limites de la partition SPIFFS (mise a jour OTA du SPIFFS)
+extern "C" uint32_t _FS_end;
 #include <EEPROM.h>
 #include <Ticker.h>
 //#include <WebSocketsServer.h>
@@ -1096,6 +1098,13 @@ void setup() {
         LedRGBON(COLOR_MAGENTA);
         ota_blink = true;
 
+        // [2026-12-10] Wifinfo.spiffs.bin : ecrire dans la partition SPIFFS (U_FS).
+        // Avant, l'image etait ecrite comme un firmware et la mise a jour echouait toujours.
+        if (upload.filename.indexOf("spiffs") >= 0) {
+          SPIFFS.end();
+          if(!Update.begin((size_t)((uintptr_t)&_FS_end - (uintptr_t)&_FS_start), U_FS))
+            Update.printError(Serial1);
+        } else
         //start with max available size
         if(!Update.begin(maxSketchSpace)) 
           Update.printError(Serial1);
