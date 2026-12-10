@@ -8,6 +8,8 @@ This is a generic Teleinfo French Meter Measure Library
 - Portage vers le core ESP8266 3.1.2 (NeoPixelBus 2.8.4, Syslog 2.0.0 d'arcao) ; SPIFFS conservé, mise à jour OTA possible depuis une 1.0.x
 - Corrections : débordement du tampon syslog (reset Hardware Watchdog en boucle dès que le syslog est actif), boucle infinie de `/json` quand aucune trame n'est encore reçue, Wi-Fi sans modem-sleep (pertes et pings de 700 ms), délai HTTP 5 s, fonctions sans `return` dans LibTeleinfo
 - Mots de passe et clés API masqués dans `/config.json` et dans les logs ; cause du dernier redémarrage écrite dans le log au démarrage
+- Version affichée dans l'interface web ; mise à jour des pages web (`Wifinfo.spiffs.bin`) possible par la page de mise à jour, sans USB
+- Releases : 1.0.9 (core 2.6.3, branche `delestage`) et 1.1.0 (core 3.1.2, branche `core3`), avec `Wifinfo.ino.bin` et `Wifinfo.spiffs.bin` (4M1M, SPIFFS 1000 Ko)
 - Branche `delestage` (1.0.8) : relais de délestage sur GPIO12 piloté par la puissance apparente
 
 # Modifications par theGressier (version 1.0.7)
