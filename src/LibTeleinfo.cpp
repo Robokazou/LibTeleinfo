@@ -156,6 +156,7 @@ uint8_t TInfo::clearBuffer()
   // Clear our buffer, set index to 0
   memset(_recv_buff, 0, TINFO_BUFSIZE);
   _recv_idx = 0;
+  return _recv_idx; // [core 3.x] valeur de retour manquante
 }
 
 
@@ -286,6 +287,7 @@ ValueList * TInfo::valueAdd(char * name, char * value, uint8_t checksum, uint8_t
 	  return (me);
 	 }
 	} //Checksum check
+  return NULL; // [core 3.x] checksum faux : aucune valeur ajoutee
 }	
 
 /* ======================================================================
@@ -765,6 +767,7 @@ _State_e TInfo::process(char c)
     }
     break;
   }
+  return _state; // [core 3.x] valeur de retour manquante
 }
 
 

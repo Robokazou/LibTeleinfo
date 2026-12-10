@@ -37,6 +37,7 @@ Comments: -
 ====================================================================== */
 boolean httpPost(char * host, uint16_t port, char * url, char * data)
 {
+  WiFiClient client;   // core 3.x : begin() exige un WiFiClient explicite
   HTTPClient http;
   bool ret = false;
   int httpCode=0;
@@ -44,8 +45,9 @@ boolean httpPost(char * host, uint16_t port, char * url, char * data)
   unsigned long start = millis();
 
   // configure traged server and url
-  http.begin(host, port, url); 
-  http.setTimeout(2000); // [2026-12-09] ne pas bloquer la boucle si Jeedom ne repond pas
+  http.begin(client, host, port, url);
+  // Jeedom met parfois > 2 s a repondre (cron toutes les 5 min) : 5 s, comme le defaut de HTTPClient
+  http.setTimeout(5000);
 
   // [2026-12-10] URL coupee avant "?" : la cle API ne part plus dans le log
   { const char * q = strchr(url, '?'); int ul = q ? (int)(q - url) : (int)strlen(url);
