@@ -12,9 +12,9 @@ Firmware Wifinfo (ESP8266, téléinformation des compteurs Linky/électroniques 
 
 | Branche | Contenu | Core ESP8266 |
 |---|---|---|
-| `syslog` (par défaut) | version 1.0.7 de theGressier + corrections de stabilité | 2.6.3 |
+| `syslog` | version 1.0.7 de theGressier + corrections de stabilité | 2.6.3 |
 | `delestage` | + relais de délestage sur GPIO12 (version 1.0.9) | 2.6.3 |
-| `core3` | + portage vers le core 3.1.2 (version 1.1.0) | 3.1.2 |
+| `core3` (par défaut) | + portage vers le core 3.1.2 (version 1.1.0) | 3.1.2 |
 
 ## Corrections
 
